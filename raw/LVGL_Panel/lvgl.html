@@ -87,8 +87,16 @@
       let pixelsLeft = 0;
       let rowLeft = 0;
       let imgPos = 0;
+      let paintedRows = 0;
       let isRun = 0, count = 0;
       let oddByte = -1;
+
+      const paint = () => {
+        const done = w * h - pixelsLeft;
+        const rows = Math.ceil(done / w);
+        if (rows > paintedRows) ctx.putImageData(imageData, 0, 0, x, y + paintedRows, w, rows - paintedRows);
+        paintedRows = Math.floor(done / w);
+      };
 
       while (isStreaming) {
         let { value, done } = await reader.read();
@@ -117,6 +125,7 @@
             pixelsLeft = w * h;
             rowLeft = w;
             imgPos = y * width + x;
+            paintedRows = 0;
           } else if (count === 0) {
             const block = words[pos++];
             isRun = block & 0x8000;
@@ -144,9 +153,10 @@
                 imgPos += width - w;
               }
             }
-            if (pixelsLeft === 0) ctx.putImageData(imageData, 0, 0, x, y, w, h);
+            if (pixelsLeft === 0) paint();
           }
         }
+        if (pixelsLeft > 0) paint();
       }
     } catch (err) {
       if (err.name !== 'AbortError') console.error("Stream Error: ", err);
