@@ -1,0 +1,8 @@
+{
+  "name": "Oral-B iO",
+  "version": "0x1B010200",
+  "description": "Brushing timer and zones of an Oral-B iO toothbrush over BLE",
+  "author": "Milko Daskalov",
+  "min_tasmota": "0x0F010002",
+  "features": "display"
+}
